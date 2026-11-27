@@ -34,9 +34,18 @@ def gerar_pendentes():
     for numero_linha, linha in enumerate(dados, start=2):
 
         if linha["Tratado"] != "Sim":
-            matricula = linha["Sua matricula AeC"]
+            matricula = linha["Sua matricula AeC (conforme cadastrado no WebMatriz)"]
             nome = linha["Seu nome completo (conforme hominum)"]
             email = linha["Seu e-mail AeC"]
+            try:
+                int(matricula)
+            except Exception:
+                continue
+            try:
+                int(email)
+                continue
+            except Exception:
+                pass
             pendentes[matricula] = {
                 "linha": numero_linha,
                 "nome": nome,
@@ -52,12 +61,12 @@ def enviar_email(email):
     outlook = win32com.client.Dispatch("Outlook.Application")
     mensagem = outlook.CreateItem(0)
     mensagem.To = email
-    mensagem.Subject = "Exclusão de Senha - WebMatriz"
+    mensagem.Subject = "Exclusão de Acesso - WebMatriz"
     mensagem.HTMLBody = f"""
         <p>Olá,</p>
 
         <p>
-            Sua senha de acesso ao WebMatriz foi excluída conforme solicitado.
+            Seu acesso ao WebMatriz foi excluído conforme solicitado.
         </p>
 
         <p>
@@ -68,8 +77,9 @@ def enviar_email(email):
         </p>
 
         <p>
-            Atenciosamente,<br>
-            Suporte WM.
+            At.te.<br>
+            Gustavo<br>
+            PO/TL WebMatriz
         </p>
     """
     mensagem.Send()
